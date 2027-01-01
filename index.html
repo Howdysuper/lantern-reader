@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lantern Reader</title>
+<meta name="description" content="Listen to your own books, read with expression.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icons/book-180.png">
+<meta name="theme-color" content="#eef1ec">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lantern">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" href="vendor/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<aside id="side" aria-label="Library">
+  <header class="brand"><img src="icon.svg" alt="" width="26" height="26"><strong>Lantern Reader</strong></header>
+  <div class="row"><label class="field grow">Book<select id="book"></select></label><button id="rename">Rename</button></div>
+  <div class="row wrap">
+    <button id="add" class="solid">Add files</button>
+    <button id="addfolder" class="solid">Add folder</button>
+    <button id="paste">Paste text</button>
+    <input id="file" type="file" multiple hidden accept=".epub,.txt,.md,.html,.htm,.xhtml,.docx,.zip">
+    <input id="folder" type="file" webkitdirectory multiple hidden>
+  </div>
+  <p id="importnote" class="note" role="status"></p>
+  <form id="jump" class="row"><label class="field grow">Go to chapter<input id="jumpn" type="number" min="1" inputmode="numeric" placeholder="Number"></label><button>Go</button></form>
+  <p id="gaps" hidden></p>
+  <nav id="chapters" aria-label="Chapters"></nav>
+  <button id="install" hidden>Install app</button>
+  <div class="account"><p id="accountnote" class="note" role="status"></p><button id="accountopen">Sign in to sync</button></div>
+  <div class="row foot"><button id="export">Save as EPUB</button><button id="remove">Delete book</button></div>
+</aside>
+
+<main id="page" tabindex="-1">
+  <div class="topbar"><button id="menu" aria-expanded="false" aria-controls="side">Chapters</button><button id="theme">Dark</button><button id="tune" aria-expanded="false" aria-controls="settings">Voice settings</button></div>
+  <div id="update" role="status" hidden><span>A new version is ready. Your books and place are kept.</span><button id="updatenow" class="solid">Update app</button></div>
+  <div id="getoffline" role="status" hidden><span>Download <b>Heart</b> and <b>Bella</b>. They keep reading when your phone is locked, and work without internet. <span class="packsize"></span></span><span class="row"><button id="offlinenow" class="solid">Download</button><button id="offlinelater">Not now</button></span></div>
+  <article id="text"></article>
+</main>
+
+<aside id="settings" hidden aria-label="Voice settings">
+  <header><h2>Voice settings</h2><button id="closeset">Close</button></header>
+  <label class="field">Narrator<select id="voice"></select></label>
+  <label class="field">Voice for dialogue<select id="voice2"></select></label>
+  <p id="voicenote" class="note"></p>
+  <div id="studio" hidden>
+    <label class="field">Make audio ahead of time<select id="ahead"><option value="10">10 chapters</option><option value="25">25 chapters</option><option value="50">50 chapters</option><option value="100">100 chapters</option></select></label>
+    <button id="prepare" class="solid">Prepare</button>
+    <button id="savewav">Save chapter as audio</button>
+    <progress id="bar" max="1" value="0" hidden></progress>
+    <p id="studionote" class="note" role="status"></p>
+    <p class="note">The next 5 chapters are made ready while you listen. Audio is deleted once you’re 5 chapters past it.</p>
+  </div>
+  <div id="offline">
+    <button id="getpack" class="solid" hidden>Download for offline</button>
+    <progress id="packbar" max="1" value="0" hidden></progress>
+    <p id="packnote" class="note" role="status"></p>
+  </div>
+  <label class="field">Expression <output id="strengthout"></output><input id="strength" type="range" min="0" max="1.6" step="0.1"></label>
+  <label class="field">Pauses <output id="paceout"></output><input id="pace" type="range" min="0.4" max="2" step="0.1"></label>
+  <label class="field">Text size <output id="sizeout"></output><input id="size" type="range" min="15" max="30" step="1"></label>
+  <label class="field">How to say names<textarea id="names" rows="4" spellcheck="false" placeholder="Ilsabet = Ilza bet"></textarea></label>
+  <p class="note">One per line. Write the name, an equals sign, then how it sounds.</p>
+  <div class="row"><label class="field grow">Stop playing<select id="sleep"><option value="">Never</option><option value="c1">At the end of this chapter</option><option value="c">Custom chapters</option><option value="m15">After 15 minutes</option><option value="m30">After 30 minutes</option><option value="m60">After 1 hour</option><option value="m">Custom minutes</option></select></label>
+  <label class="field" id="sleepbox" hidden><span id="sleepunit">Chapters</span><input id="sleepn" type="number" min="1" max="9999" inputmode="numeric"></label></div>
+  <p id="sleepnote" class="note" role="status"></p>
+  <button id="clearaudio" hidden>Delete saved audio</button>
+  <button id="check" hidden>Check for updates</button>
+  <div id="checkresult" hidden>
+    <p id="checknote" class="note" role="status"></p>
+    <button id="applyupdate" class="solid" hidden>Update app</button>
+  </div>
+  <p class="note">Version <span id="version"></span></p>
+</aside>
+
+<footer id="player" aria-label="Player">
+  <div class="mode" role="radiogroup" aria-label="Reading style">
+    <label><input type="radio" name="mode" value="perform"><span>Expressive</span></label>
+    <label><input type="radio" name="mode" value="plain"><span>Plain</span></label>
+  </div>
+  <div class="keys">
+    <button id="prevc" aria-label="Previous chapter"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM19 5v14l-9-7z"/></svg></button>
+    <button id="prev" aria-label="Back one line"><svg viewBox="0 0 24 24"><path d="M16 5v14l-10-7z"/></svg></button>
+    <button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <button id="next" aria-label="Forward one line"><svg viewBox="0 0 24 24"><path d="M8 5v14l10-7z"/></svg></button>
+    <button id="nextc" aria-label="Next chapter"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5v14l9-7z"/></svg></button>
+  </div>
+  <div class="info"><span id="status" role="status"></span><label>Speed <select id="rate"></select></label></div>
+</footer>
+
+<dialog id="pastebox"><form method="dialog">
+  <h2>Paste a chapter</h2>
+  <label class="field">Chapter number<input id="pasten" type="number" min="1" inputmode="numeric"></label>
+  <label class="field">Text<textarea id="pastetext" rows="12"></textarea></label>
+  <p class="note">If the text has its own “Chapter 12” headings, those numbers are used.</p>
+  <div class="row"><button value="ok" class="solid">Add to book</button><button value="cancel" formnovalidate>Cancel</button></div>
+</form></dialog>
+<dialog id="namebox"><form method="dialog">
+  <h2 id="nametitle">Rename book</h2>
+  <label class="field">Name<input id="bookname" maxlength="200" autocomplete="off" required></label>
+  <div class="row"><button value="ok" class="solid">Save</button><button value="cancel" formnovalidate>Cancel</button></div>
+</form></dialog>
+<dialog id="installbox"><form method="dialog">
+  <h2>Install on your iPhone or iPad</h2>
+  <ol>
+    <li>Open this page in Safari.</li>
+    <li>Tap <b>Share</b>. If you don’t see it, tap the menu button next to the address first.</li>
+    <li>Tap <b>Add to Home Screen</b>. If it isn’t listed, tap <b>View More</b> or scroll down.</li>
+    <li>Leave <b>Open as Web App</b> on if you see it, then tap <b>Add</b>.</li>
+  </ol>
+  <p class="note">Add your books inside the installed app. It keeps its own library, separate from Safari.</p>
+  <div class="row"><button class="solid">Done</button></div>
+</form></dialog>
+<dialog id="signbox"><form id="signform">
+  <h2 id="signtitle">Sign in</h2>
+  <label class="field" id="signnamebox">Name<input id="signname" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required></label>
+  <label class="field" id="signpassbox">Password<input id="signpass" type="password" autocomplete="current-password" required></label>
+  <label class="field" id="signnewbox" hidden>New password<input id="signnew" type="password" autocomplete="new-password" minlength="8"></label>
+  <p id="signnote" class="note"></p>
+  <p id="signerror" class="error" role="alert"></p>
+  <div class="row"><button id="signgo" class="solid">Sign in</button><button type="button" id="signcancel">Cancel</button><button type="button" id="signswitch">Create an account</button></div>
+</form></dialog>
+<dialog id="mebox"><form method="dialog">
+  <h2>Account</h2>
+  <p><b id="mename"></b><br><span id="mestate" role="status"></span></p>
+  <label class="check"><input id="syncaudio" type="checkbox"> Sync audio</label>
+  <p class="note">Leave the app open on your computer and it makes the next 5 chapters for your phone, which downloads them. Prepare more there and up to 25 are shared. A chapter is about 5 MB.</p>
+  <div class="row"><button type="button" id="syncnow" class="solid">Sync now</button><button type="button" id="changepass">Change password</button><button type="button" id="signout">Sign out</button></div>
+  <div class="row"><button type="button" id="deleteme">Delete account</button><button>Done</button></div>
+</form></dialog>
+<div id="toast" role="alert" hidden></div>
+</body>
+</html>

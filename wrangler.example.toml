@@ -1,0 +1,12 @@
+# Copy to wrangler.toml. Use your own resources, not production IDs.
+name = "your-pages-project"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "your-reader-db"
+database_id = "REPLACE_WITH_YOUR_D1_ID"
+[[kv_namespaces]]
+binding = "FILES"
+id = "REPLACE_WITH_YOUR_KV_ID"

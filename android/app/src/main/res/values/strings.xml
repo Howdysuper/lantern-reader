@@ -1,0 +1,4 @@
+<resources>
+  <color name="lantern">#1b2426</color>
+  <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://lantern-reader-nve.pages.dev\"}}]</string>
+</resources>

@@ -1,0 +1,38 @@
+name: LanternReader
+options:
+  deploymentTarget:
+    iOS: '17.0'
+targets:
+  LanternReader:
+    type: application
+    platform: iOS
+    sources: [Reader]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.howdysuper.lanternreader
+        TARGETED_DEVICE_FAMILY: '1,2'
+        SWIFT_VERSION: '5.0'
+        MARKETING_VERSION: '1.0.0'
+        CURRENT_PROJECT_VERSION: '1'
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: Lantern Reader
+        CFBundleShortVersionString: '1.0.0'
+        CFBundleVersion: '1'
+        UILaunchScreen: {}
+        WKAppBoundDomains: [lantern-reader-nve.pages.dev]
+        UIBackgroundModes: [audio]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Books and text
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [org.idpf.epub-container, public.plain-text, public.html, org.openxmlformats.wordprocessingml.document, public.zip-archive]
+        LSSupportsOpeningDocumentsInPlace: true
+schemes:
+  LanternReader:
+    build:
+      targets:
+        LanternReader: all

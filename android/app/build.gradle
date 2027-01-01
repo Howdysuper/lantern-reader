@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' version '9.1.1' }
+android {
+    namespace 'io.github.howdysuper.lanternreader'
+    compileSdk = 37
+    defaultConfig {
+        applicationId 'io.github.howdysuper.lanternreader'
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 1
+        versionName = '1.0.0'
+    }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }
